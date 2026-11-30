@@ -669,10 +669,18 @@ public class CleanScreenshotsPlugin extends Plugin
 		{
 			try
 			{
+				// Stopping a plugin can leave its "enabled" setting switched off (this has been seen with some
+				// plugins), and a disabled plugin will not start. Only plugins that were running when paused are
+				// here, so they were enabled before: put that back, then start them.
+				if (!pluginManager.isPluginEnabled(plugin))
+				{
+					pluginManager.setPluginEnabled(plugin, true);
+				}
 				pluginManager.startPlugin(plugin);
 			}
-			catch (PluginInstantiationException e)
+			catch (PluginInstantiationException | RuntimeException e)
 			{
+				// One plugin failing to start must not stop the rest from coming back.
 				log.warn("Could not resume plugin {}", plugin.getName(), e);
 			}
 		}
